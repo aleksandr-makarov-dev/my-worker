@@ -1,13 +1,27 @@
 import { Hono } from "hono";
+import { createAuth } from "./lib/auth";
 
 const app = new Hono<{ Bindings: Cloudflare.Env }>();
 
-app.on(["GET", "POST"], "/api/*", (c) => {
-  return auth(c.env).handler(c.req.raw);
+app.on(["GET", "POST"], "/api/auth/*", (c) => {
+  const auth = createAuth(c.env);
+  return auth.handler(c.req.raw);
 });
 
-app.get("/", (ctx) => {
-  return ctx.json({ message: `Hello ${ctx.env.WORLD}!` });
+app.get("/", async (ctx) => {
+  const auth = createAuth(ctx.env);
+
+  const session = await auth.api.getSession({ headers: ctx.req.raw.headers });
+
+  if (!session) {
+    return ctx.json({ message: `No session. Hello ${ctx.env.WORLD}!` });
+  }
+
+  return ctx.json({
+    authenticated: true,
+    user: session.user,
+    session: session.session,
+  });
 });
 
 export default app;

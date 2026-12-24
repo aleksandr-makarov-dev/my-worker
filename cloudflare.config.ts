@@ -18,6 +18,8 @@ export default defineConfig({
         id: "9a03cf6e-48ae-4d21-9cae-7acb7b7d22ed",
         name: "my-database",
       }),
+      BETTER_AUTH_URL: bindings.text("http://localhost:5173"),
+      BETTER_AUTH_SECRET: bindings.text("BETTER_AUTH_SECRET"),
     },
   },
 });
